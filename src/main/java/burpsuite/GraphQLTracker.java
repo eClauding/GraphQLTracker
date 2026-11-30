@@ -56,6 +56,7 @@ public class GraphQLTracker implements BurpExtension {
     private SettingsPanel eClaudingSettings;
     private XssScanner xssScanner;
     private XssTab xssTab;
+    private EClaudingConfig eClaudingConfig;
     private JTabbedPane suiteTabs;
 
     @Override
@@ -119,6 +120,7 @@ public class GraphQLTracker implements BurpExtension {
         // discovered parameters, and chats over the embedded MCP server.
         try {
             EClaudingConfig eClaudingConfig = new EClaudingConfig(api.persistence().preferences());
+            this.eClaudingConfig = eClaudingConfig;
             EClaudingStore eClaudingStore = new EClaudingStore(api.persistence().extensionData());
             eClaudingEngine = new EClaudingEngine(api, eClaudingConfig, eClaudingStore, persist);
             eClaudingChat = new ChatPanel(api, eClaudingEngine);
@@ -187,6 +189,14 @@ public class GraphQLTracker implements BurpExtension {
             // Response editor providers are Pro-only. Keep the tracker and the
             // eClauding tab usable in editions that do not support them.
             api.logging().logToError("GraphQL Tracker response editor unavailable: " + e.getMessage());
+        }
+        // "Chat" tab beside the default request editor tabs: one DeepSeek
+        // chat session per request, with the redacted current request/response
+        // attachable to every turn.
+        try {
+            api.userInterface().registerHttpRequestEditorProvider(ChatRequestEditor.provider(eClaudingConfig));
+        } catch (RuntimeException e) {
+            api.logging().logToError("Chat request editor unavailable: " + e.getMessage());
         }
     }
 
