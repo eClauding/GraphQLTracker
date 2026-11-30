@@ -17,6 +17,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableColumn;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 import java.awt.BorderLayout;
@@ -89,6 +90,11 @@ public final class SyncPanel extends JPanel {
         table.getColumnModel().getColumn(5).setPreferredWidth(180);
         table.getColumnModel().getColumn(6).setPreferredWidth(100);
         table.getColumnModel().getColumn(7).setPreferredWidth(280);
+
+        // Same cap as the Logger "#" column so it does not absorb extra width.
+        TableColumn idColumn = table.getColumnModel().getColumn(0);
+        idColumn.setMinWidth(50);
+        idColumn.setMaxWidth(100);
 
         JPopupMenu menu = buildContextMenu();
         table.setComponentPopupMenu(menu);

@@ -4,12 +4,9 @@ import burp.api.montoya.MontoyaApi;
 import burpsuite.eclauding.RequestResponseView;
 import burpsuite.eclauding.TableViewerSplit;
 
-import javax.swing.BorderFactory;
 import javax.swing.JMenuItem;
-import javax.swing.JLabel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
@@ -36,7 +33,6 @@ public final class XssTab extends JPanel {
         super(new BorderLayout());
         this.api = api;
         this.scanner = scanner;
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
         table.setRowHeight(30);
         table.setFillsViewportHeight(true);
@@ -49,12 +45,18 @@ public final class XssTab extends JPanel {
         int[] centered = {0, 3};
         for (int column : centered) table.getColumnModel().getColumn(column).setCellRenderer(centerRenderer);
 
-        int[][] widths = {{0, 50, 70}, {1, 180, 280}, {2, 200, 320}, {3, 140, 220}};
-        for (int[] w : widths) {
-            TableColumn column = table.getColumnModel().getColumn(w[0]);
-            column.setMinWidth(w[1]);
-            column.setMaxWidth(w[2]);
+        // Preferred widths only: a max width would cap the table short of the
+        // viewport, unlike the Logger and eClauding tables which fill it.
+        // Column 0 matches the eClauding "#" column (38 px preferred).
+        int[] preferredWidths = {38, 220, 280, 180};
+        for (int column = 0; column < preferredWidths.length; column++) {
+            TableColumn tableColumn = table.getColumnModel().getColumn(column);
+            tableColumn.setPreferredWidth(preferredWidths[column]);
         }
+        // Same cap as the Logger "#" column so it does not absorb extra width.
+        TableColumn idColumn = table.getColumnModel().getColumn(0);
+        idColumn.setMinWidth(50);
+        idColumn.setMaxWidth(100);
 
         table.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) return;
@@ -78,8 +80,6 @@ public final class XssTab extends JPanel {
 
         api.userInterface().applyThemeToComponent(this);
     }
-
-
 
     /** Called by the scanner (any thread); the model marshals to the EDT. */
     public void addFinding(XssFinding finding) {
